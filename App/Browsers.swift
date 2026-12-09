@@ -37,10 +37,17 @@ enum Browsers {
         var list: [Choice] = []
         if let chrome = appURL(Config.chrome) {
             let chromeIcon = icon(chrome)
-            for p in ChromeProfiles.all() {
+            let profiles = ChromeProfiles.all()
+            for p in profiles {
                 list.append(Choice(title: "Chrome: \(p.name)", detail: p.email.isEmpty ? nil : p.email,
                                    target: Target(bundleID: Config.chrome, profile: p.dir),
                                    icon: ChromeProfiles.picture(dir: p.dir) ?? chromeIcon))
+            }
+            // No saved profile list (never refreshed, or config.json has a mistake): still offer
+            // Chrome itself, which opens in its last-used profile. Chrome is skipped below.
+            if profiles.isEmpty {
+                list.append(Choice(title: appName(chrome), detail: nil,
+                                   target: Target(bundleID: Config.chrome, profile: nil), icon: chromeIcon))
             }
         }
         let handlers = NSWorkspace.shared.urlsForApplications(toOpen: URL(string: "https://example.com")!)
@@ -77,13 +84,14 @@ enum ChromeProfiles {
     // LinkRouter's own copies of the profile photos.
     static let pictures = ConfigStore.url.deletingLastPathComponent().appendingPathComponent("profile-pictures")
 
-    // The profile list LinkRouter keeps. LinkRouter never reads Chrome's own files, because
-    // macOS blocks that and shows a warning; scripts/refresh-profiles.sh updates this copy.
+    // The profile list LinkRouter keeps (`chromeProfiles` in config.json). LinkRouter never reads
+    // Chrome's own files, because macOS blocks that and shows a warning.
     static func all() -> [(dir: String, name: String, email: String)] {
         (ConfigStore.load().chromeProfiles ?? []).map { ($0.dir, $0.name, $0.email) }
     }
 
-    // Used only by scripts/refresh-profiles.sh: copies Chrome's profile list and photos.
+    // Not called by the app (macOS blocks it from reading Chrome's files). A helper run from
+    // Terminal can call it to copy Chrome's profile list and photos into config.json.
     static func refresh() -> [ChromeProfile] {
         if ConfigStore.isBroken() {
             NSLog("LinkRouter: fix the mistake in config.json first; profiles not refreshed")
