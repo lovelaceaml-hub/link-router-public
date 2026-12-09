@@ -63,8 +63,8 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Right-click menu (macOS Services)
 
-    // `userData` is a Chrome profile folder, or empty to show the picker. install.sh lists
-    // one service per profile in Info.plist.
+    // `userData` is a Chrome profile folder, or empty to show the picker. Each service must be
+    // listed under NSServices in Info.plist; this edition's Info.plist lists none.
     @objc(openLink:userData:error:)
     func openLink(_ pboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         let text = (pboard.readObjects(forClasses: [NSURL.self]) as? [URL])?.first?.absoluteString

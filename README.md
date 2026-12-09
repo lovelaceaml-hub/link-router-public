@@ -6,4 +6,6 @@ Run `./build.sh` on macOS with the Xcode Command Line Tools. The bundle is writt
 
 Configuration is local at `~/Library/Application Support/LinkRouterPortable/config.json`. Keep browser-profile data and private routing rules there.
 
+The app does not read Chrome's own files, so it lists Chrome profiles only from `chromeProfiles` in that file, each with `dir` (the folder name under Chrome's data folder, such as `Default` or `Profile 1`), `name` and `email`. With no list it offers Chrome itself, which opens in its last-used profile. Hold Option or Fn while clicking a link to show the picker.
+
 [Current status](docs/HANDOFF.md)
